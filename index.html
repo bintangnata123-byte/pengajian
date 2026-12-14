@@ -1208,8 +1208,8 @@
     /* =====================================================================
      * 3. STATE APLIKASI & PENYIMPANAN (LOCALSTORAGE + URL HASH/QUERY)
      * ===================================================================== */
-    const STORAGE_KEY = 'wedding_invitation_data_v2';
-    const WISHES_STORAGE_KEY = 'wedding_invitation_wishes_v2';
+    const STORAGE_KEY = 'pengajian_invitation_data_v1';
+    const WISHES_STORAGE_KEY = 'pengajian_invitation_wishes_v1';
     // Tempel URL Web App Google Apps Script Anda di bawah ini agar RSVP & ucapan tersinkronisasi terpusat
     const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzlsSvH6RUc0WPcxtQr9Qd4JRUus09Gb7MbXETRwWZ3Ah85Ymm8RrlOozJvN6gfZaQa/exec';
 
@@ -1344,9 +1344,6 @@
       } catch (e) {
         wishesList = [...DEFAULT_WISHES];
       }
-
-      // Sinkronkan ucapan terpusat dari Google Sheet jika URL Apps Script sudah diisi & online
-      await fetchWishesFromGoogleSheet();
     }
 
     function isGoogleSheetConfigured() {
@@ -1452,7 +1449,7 @@
       const d = invitationData;
       const guestName = getGuestNameFromURL();
 
-      document.title = `Undangan Pernikahan ${d.cover.brideShort} & ${d.cover.groomShort}`;
+      document.title = `Undangan Pengajian ${d.cover.brideShort} & ${d.cover.groomShort}`;
       applySlideTransitionClass();
       updateMusicWidgetUI();
 
@@ -1941,8 +1938,13 @@
 
     function getActiveCustomAudioSrc() {
       const m = invitationData.media;
-      if (m.sourceType === 'upload' && uploadedAudioCache && uploadedAudioCache.dataUrl) {
-        return uploadedAudioCache.dataUrl;
+      if (m.sourceType === 'upload') {
+        if (uploadedAudioCache && uploadedAudioCache.dataUrl) {
+          return uploadedAudioCache.dataUrl;
+        }
+        if (m.embeddedAudioDataUrl && m.embeddedAudioDataUrl.trim() !== '') {
+          return m.embeddedAudioDataUrl.trim();
+        }
       }
       if (m.sourceType === 'url' && m.audioUrl && m.audioUrl.trim() !== '') {
         return m.audioUrl.trim();
